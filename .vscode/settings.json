@@ -1,0 +1,5 @@
+{
+  // Live Server（Go Live 按鈕）：把 web/public 當網站根目錄，/assets/... 才找得到
+  "liveServer.settings.root": "/web/public",
+  "liveServer.settings.host": "127.0.0.1"
+}
