@@ -255,8 +255,14 @@ ssh gua@gua-server
 ```
 
 ```bash
-cd /srv/gua_web && sudo docker compose --env-file .env --env-file tags.env logs -f api
+sudo -iu deploy
 ```
+
+```bash
+cd /srv/gua_web && docker compose --env-file .env --env-file tags.env logs -f api
+```
+
+（`/srv/gua_web` 只有 deploy 帳號能進去，所以要先切換帳號。）
 
 ## 之後可以挑戰
 

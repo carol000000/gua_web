@@ -144,7 +144,11 @@ GitHub → **Actions → deploy → Run workflow**。全部變綠之後，從你
 
 ### 測試容器防火牆
 
-在伺服器上執行：
+在伺服器上執行（`/srv/gua_web` 只有 deploy 帳號能進去，要先切換）：
+
+```bash
+sudo -iu deploy
+```
 
 ```bash
 cd /srv/gua_web && alias dc='docker compose --env-file .env --env-file tags.env'
@@ -162,7 +166,7 @@ dc exec web wget -T5 -q -O /dev/null http://192.168.99.1 || echo "路由器：�
 dc exec web wget -T5 -q -O /dev/null "http://$(tailscale ip -4):8080" || echo "伺服器本機：擋住 ✓"
 ```
 
-三行都要出現 ✓。如果出了問題，可以用下面兩個指令檢查或暫時關掉防火牆：
+三行都要出現 ✓。測完輸入 `exit` 回到自己的帳號（deploy 沒有 sudo 權限）。如果出了問題，可以用下面兩個指令檢查或暫時關掉防火牆：
 
 ```bash
 sudo gua-firewall status
