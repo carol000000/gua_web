@@ -41,7 +41,5 @@ html/gua.html, html/abc.html   彩蛋
 
 ## 本機預覽
 
-```sh
-python -m http.server 8000
-# 打開 http://localhost:8000
-```
+在 repo 最外層執行 `./preview.sh`，打開 http://localhost:8000
+（不要直接雙擊 HTML，會沒有 CSS）
