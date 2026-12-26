@@ -25,6 +25,6 @@ func handlePostMessage(w http.ResponseWriter, r *http.Request) {
 	//   2. json.NewDecoder(r.Body).Decode(&msg)
 	//   3. 檢查：名字 1～20 字、內容 1～500 字（用 utf8.RuneCountInString，中文一個字才算 1）
 	//   4. INSERT，成功回 201 Created
-	//   5. 進階：同一個 IP 一分鐘只能留一次（IP 從 Cf-Connecting-Ip header 拿）
+	//   5. 進階：同一個 IP 一分鐘只能留一次（IP 從 X-Real-IP header 拿，Caddy 填好的，訪客沒辦法假造）
 	notImplemented(w)
 }

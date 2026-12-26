@@ -222,11 +222,11 @@ fetch("/api/views/" + id, { method: "POST" })
 
 | 問題 | 怎麼防 |
 |---|---|
-| 有人送 1GB 的請求 | `r.Body = http.MaxBytesReader(w, r.Body, 4096)` |
+| 有人送 1GB 的請求 | `r.Body = http.MaxBytesReader(w, r.Body, 4096)`（Caddy 已經擋掉 1MB 以上的，但留言只需要幾 KB，後端要再限制得更小） |
 | 名字或內容是空的、超長 | 檢查長度（中文用 `utf8.RuneCountInString`） |
 | SQL injection | 用 `?` |
 | **XSS**：留言內容是 `<script>...` | **前端**顯示時用 `textContent`，絕對不要用 `innerHTML` |
-| 洗版 | 同一個 IP 一分鐘只能留一則（`Cf-Connecting-Ip` header） |
+| 洗版 | 同一個 IP 一分鐘只能留一則（IP 讀 `X-Real-IP` header） |
 
 **HTTP status code 要回對**
 

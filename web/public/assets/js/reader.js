@@ -8,7 +8,7 @@
   var c = params.get("c");
   var id = params.get("id");
   var main = document.querySelector("main.doc");
-  var meta = LABEL[c] ? GUA.find(c, id) : null;
+  var meta = Object.prototype.hasOwnProperty.call(LABEL, c) ? GUA.find(c, id) : null;
   var esc = GUA.esc;
 
   if (!meta) {

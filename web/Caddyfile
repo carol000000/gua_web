@@ -3,8 +3,9 @@
 	# HTTPS 由 Cloudflare 處理，Caddy 只在內部講 HTTP
 	auto_https off
 	servers {
-		# 只有 cloudflared（Docker 內網）會連進來，信任它帶來的真實 IP
-		trusted_proxies static private_ranges
+		# 只信任 Docker 內網（cloudflared 從這裡連進來）帶來的真實 IP。
+		# 不能用 private_ranges：那樣區網裡的人也能假造 Cf-Connecting-Ip
+		trusted_proxies static 172.16.0.0/12
 		client_ip_headers Cf-Connecting-Ip X-Forwarded-For
 	}
 }
@@ -20,23 +21,55 @@
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 		X-Frame-Options SAMEORIGIN
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		# 告訴瀏覽器：接下來 180 天只能用 https 連這個網站
+		Strict-Transport-Security "max-age=15552000; includeSubDomains"
+		# CSP：只允許從這些地方載入程式碼。先用 Report-Only（只在 console 警告、不擋），
+		# 確認沒有誤擋之後再改成 Content-Security-Policy
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
 		-Server
 	}
 
-	# 後端：/api/* 原封不動轉給 api 容器（不會去掉 /api 前綴）
-	# /healthz 不在 /api 底下，所以外面看不到，只有內部健康檢查用得到
-	handle /api/* {
-		reverse_proxy api:8080
+	# ---- AI 爬蟲 ----
+	# 守規矩的會先看 /robots.txt；不守規矩但會報名字的，直接 403
+	@aibots {
+		header_regexp User-Agent (?i)(GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-Web|Claude-SearchBot|anthropic-ai|CCBot|Bytespider|PerplexityBot|Perplexity-User|Meta-ExternalAgent|Meta-ExternalFetcher|FacebookBot|Amazonbot|cohere-ai|Diffbot|ImagesiftBot|Omgilibot|Timpibot|YouBot|AI2Bot|Ai2Bot-Dolma|PanguBot|Scrapy)
+		not path /robots.txt
+	}
+	handle @aibots {
+		respond "AI crawlers are not allowed. See /robots.txt" 403
 	}
 
-	# 前端：靜態檔。/posts/abc 會依序找 /posts/abc、/posts/abc/index.html、/posts/abc.html
+	# ---- 後端 ----
+	# /api/* 原封不動轉給 api 容器（不會去掉 /api 前綴）
+	# /healthz 不在 /api 底下，所以外面看不到，只有內部健康檢查用得到
+	handle /api/* {
+		# 請求最大 1MB，超過直接 413，不會送到後端
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy api:8080 {
+			# 後端要拿訪客 IP 請讀 X-Real-IP（Caddy 算好的，訪客沒辦法假造）
+			header_up X-Real-IP {client_ip}
+			header_up -Cf-Connecting-Ip
+		}
+	}
+
+	# GitHub Pages 用的檔案，不需要對外（交給下面的 404 頁）
+	@hidden path /CNAME /README.md
+	handle @hidden {
+		error 404
+	}
+
+	# ---- 前端靜態檔 ----
+	# /posts/abc 會依序找 /posts/abc、/posts/abc/index.html、/posts/abc.html
 	handle {
 		root * /srv
 		try_files {path} {path}/index.html {path}.html
 		file_server
 	}
 
-	# 找不到頁面時顯示 /404.html（有放的話）
+	# 找不到頁面時顯示 /404.html
 	handle_errors 404 {
 		root * /srv
 		rewrite * /404.html
@@ -55,10 +88,4 @@
 	redir /iteam/html/dcbot.html /other/dcbot.html 301
 	redir /poop/poop.html /other/ 301
 	redir /poop/html/poop-000.html /other/ 301
-
-	# GitHub Pages 用的檔案，不需要對外（交給下面的 404 頁）
-	@hidden path /CNAME /README.md
-	handle @hidden {
-		error 404
-	}
 }

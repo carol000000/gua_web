@@ -30,7 +30,7 @@
 - **SQLite**：因為規則 7，要用純 Go 寫的 `modernc.org/sqlite`，不能用 `mattn/go-sqlite3`。
   連線之後執行 `PRAGMA journal_mode=WAL;`（Litestream 備份需要 WAL 模式）。
 - **Migration**：程式啟動時自動建表或升級資料表結構，不要手動進伺服器改。
-- **訪客的真實 IP**：讀 `Cf-Connecting-Ip` header（Cloudflare 會帶上）。
+- **訪客的真實 IP**：讀 `X-Real-IP` header。這是 Caddy 算好再填進去的，訪客沒辦法假造；不要讀 `Cf-Connecting-Ip` 或 `X-Forwarded-For`。
 - **測試**：`go test ./...` 寫在 Dockerfile 的 build 階段，測試沒過的話映像檔建不出來，也就不會部署。
 
 ## 本機跑
