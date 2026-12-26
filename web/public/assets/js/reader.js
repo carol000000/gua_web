@@ -31,7 +31,7 @@
     "</header>";
   var src = "/content/" + c + "/" + encodeURIComponent(id) + ".md";
   var foot = SITE.repo
-    ? '<p class="post-foot"><a href="' + SITE.repo + "/edit/main" + src + '" target="_blank" rel="noopener">在 GitHub 上編輯這頁</a></p>'
+    ? '<p class="post-foot"><a href="' + SITE.repo + "/edit/main" + (SITE.repoDir ? "/" + SITE.repoDir : "") + src + '" target="_blank" rel="noopener">在 GitHub 上編輯這頁</a></p>'
     : "";
 
   // 提示框：> [!NOTE] 灰 / [!TIP] 藍 / [!SUCCESS] 綠 / [!WARNING] 橘 / [!DANGER] 紅

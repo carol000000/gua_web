@@ -9,7 +9,8 @@
 window.SITE = {
   title: "青呱 GUA",
   logo: "/images/mark.png",
-  repo: "https://github.com/carol000000/gua", // 用來產生「在 GitHub 上編輯」連結
+  repo: "https://github.com/carol000000/gua_web", // 用來產生「在 GitHub 上編輯」連結
+  repoDir: "web/public", // 網站檔案在 repo 裡的資料夾
   sidebarLimit: 5, // 側欄的「文章心得」最多列幾篇，其他的看「全部 N 篇」
   perPage: 10,     // 文章心得 / 筆記 列表一頁幾篇
 

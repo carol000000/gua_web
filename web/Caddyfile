@@ -43,10 +43,18 @@
 		file_server
 	}
 
-	# 舊網址轉新網址的範例（改版後再打開）：
-	# @oldpost {
-	# 	path /read.html
-	# 	query c=* id=*
-	# }
-	# redir @oldpost /{query.c}/{query.id}/ 301
+	# 舊網址轉新網址（跟 404.html 裡的清單一樣；伺服器端 301 對搜尋引擎比較友善）
+	redir /html/main.html / 301
+	redir /html/link.html /friends/ 301
+	redir /html/item.html /other/ 301
+	redir /html/comics.html /other/comics.html 301
+	redir /iteam/html/dcbot.html /other/dcbot.html 301
+	redir /poop/poop.html /other/ 301
+	redir /poop/html/poop-000.html /other/ 301
+
+	# GitHub Pages 用的檔案，不需要對外（交給下面的 404 頁）
+	@hidden path /CNAME /README.md
+	handle @hidden {
+		error 404
+	}
 }
