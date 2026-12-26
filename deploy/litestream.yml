@@ -1,0 +1,10 @@
+# Litestream 設定（選用）。${...} 會從 compose 傳進來的環境變數展開
+dbs:
+  - path: /data/app.db
+    replica:
+      type: s3
+      bucket: ${LITESTREAM_BUCKET}
+      path: gua_web/app.db
+      endpoint: ${LITESTREAM_ENDPOINT}
+      region: auto
+      force-path-style: true

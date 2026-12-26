@@ -1,0 +1,138 @@
+# push 到 main → 只重建有改到的服務 → 透過 Tailscale SSH 部署到家裡的伺服器
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      services:
+        description: "要重建並部署的服務（空白分隔：web api）"
+        default: "web api"
+
+# 同時只跑一個部署，後來的排隊，不會中途被取消
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # ---- 1. 判斷這次改到哪些東西 ----
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.pick.outputs.services }}
+      sync: ${{ steps.pick.outputs.sync }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            web: ['web/**']
+            api: ['api/**']
+            deploy: ['deploy/**', '.github/workflows/deploy.yml']
+      - id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT: ${{ inputs.services }}
+          WEB: ${{ steps.filter.outputs.web }}
+          API: ${{ steps.filter.outputs.api }}
+          DEPLOY: ${{ steps.filter.outputs.deploy }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            list="$INPUT"; sync=true
+          else
+            list=""
+            [ "$WEB" = true ] && list="$list web"
+            [ "$API" = true ] && list="$list api"
+            sync="$DEPLOY"
+          fi
+          for s in $list; do
+            case "$s" in web|api) ;; *) echo "::error::不認識的服務 $s"; exit 1 ;; esac
+          done
+          json=$(printf '%s\n' $list | jq -R . | jq -cs 'map(select(length > 0)) | unique')
+          echo "services=$json" >> "$GITHUB_OUTPUT"
+          echo "sync=$sync" >> "$GITHUB_OUTPUT"
+          echo "要部署：$json，同步部署設定：$sync"
+
+  # ---- 2. 建 Docker 映像檔，推到 GHCR ----
+  build:
+    needs: changes
+    if: needs.changes.outputs.services != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.services) }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}-${{ matrix.service }}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.service }}
+          push: true
+          tags: |
+            ${{ steps.image.outputs.name }}:${{ github.sha }}
+            ${{ steps.image.outputs.name }}:latest
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+  # ---- 3. 連上 Tailscale，SSH 到伺服器部署 ----
+  deploy:
+    needs: [changes, build]
+    if: >-
+      !cancelled()
+      && needs.changes.result == 'success'
+      && (needs.build.result == 'success' || needs.build.result == 'skipped')
+      && (needs.changes.outputs.services != '[]' || needs.changes.outputs.sync == 'true')
+    runs-on: ubuntu-latest
+    # production 環境：在 GitHub 設定只允許 main 分支使用，機密只放在這裡
+    environment: production
+    env:
+      TARGET: deploy@${{ vars.DEPLOY_HOST }}
+      SERVICES: ${{ needs.changes.outputs.services }}
+      SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: 設定 SSH
+        run: |
+          mkdir -p ~/.ssh
+          # 連線本身走 Tailscale（WireGuard 加密且已驗證身分），這裡接受伺服器的 host key
+          printf 'Host *\n  StrictHostKeyChecking accept-new\n  ConnectTimeout 30\n' > ~/.ssh/config
+
+      - name: 同步部署設定
+        run: |
+          tar -C deploy -cf - compose.yml deploy.sh litestream.yml \
+            | ssh "$TARGET" 'tar -C /srv/gua_web -xf - && chmod +x /srv/gua_web/deploy.sh'
+
+      - name: 部署
+        run: |
+          args=""
+          for s in $(echo "$SERVICES" | jq -r '.[]'); do args="$args $s=$SHA"; done
+          ssh "$TARGET" "/srv/gua_web/deploy.sh$args"
+
+      - name: 摘要
+        if: always()
+        run: |
+          echo "### 部署 \`${SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "服務：$SERVICES" >> "$GITHUB_STEP_SUMMARY"
+          echo "rollback：\`ssh $TARGET /srv/gua_web/deploy.sh <服務>=<舊的 sha>\`" >> "$GITHUB_STEP_SUMMARY"

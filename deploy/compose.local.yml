@@ -1,0 +1,9 @@
+# 本機測試用：直接從原始碼 build，開在 http://localhost:8080，不啟動 Tunnel
+#   docker compose -f deploy/compose.yml -f deploy/compose.local.yml up --build
+services:
+  web:
+    build: ../web
+    image: local/gua_web-web:dev
+  api:
+    build: ../api
+    image: local/gua_web-api:dev

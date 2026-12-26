@@ -1,0 +1,72 @@
+# 伺服器上實際跑的服務。CI 每次部署都會把這個檔案同步到 /srv/gua_web/
+name: gua_web
+
+# 所有容器共用的安全設定：檔案系統唯讀、拿掉所有 Linux capabilities、禁止提權
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  # 用公開的 DNS：伺服器防火牆會擋住容器連區網，問路由器的 DNS 會失敗
+  dns: [1.1.1.1, 1.0.0.1]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  # Caddy：提供前端靜態檔 + 把 /api/* 轉給後端
+  web:
+    <<: *hardening
+    image: ${IMAGE_PREFIX:-local/gua_web}-web:${WEB_TAG:-latest}
+    tmpfs: [/tmp, /data, /config]
+    # 直接連進來測試用的 port。預設只開給伺服器本機；
+    # 想從區網或 Tailscale 測試，在 .env 設 WEB_BIND=0.0.0.0:8080
+    ports:
+      - "${WEB_BIND:-127.0.0.1:8080}:8080"
+
+  # 你手搓的後端
+  api:
+    <<: *hardening
+    image: ${IMAGE_PREFIX:-local/gua_web}-api:${API_TAG:-latest}
+    user: "65532:65532"
+    environment:
+      PORT: "8080"
+      DATABASE_PATH: /data/app.db
+    env_file:
+      # 後端自己的機密（API key 之類），放在伺服器的 /srv/gua_web/api.env
+      - path: api.env
+        required: false
+    volumes:
+      - api-data:/data
+    tmpfs: [/tmp]
+
+  # Cloudflare Tunnel：主動往外連，家裡不用開任何 port
+  # 在 .env 設 COMPOSE_PROFILES=tunnel 才會啟動
+  cloudflared:
+    <<: *hardening
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:2026.12.2
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CF_TUNNEL_TOKEN:-}
+
+  # （選用）Litestream：把 SQLite 即時備份到 Cloudflare R2
+  # 在 .env 設 COMPOSE_PROFILES=backup 才會啟動（跟 tunnel 一起用：COMPOSE_PROFILES=tunnel,backup）
+  litestream:
+    <<: *hardening
+    profiles: [backup]
+    image: litestream/litestream:0.5
+    user: "65532:65532"
+    command: replicate
+    environment:
+      LITESTREAM_ACCESS_KEY_ID: ${LITESTREAM_ACCESS_KEY_ID:-}
+      LITESTREAM_SECRET_ACCESS_KEY: ${LITESTREAM_SECRET_ACCESS_KEY:-}
+      LITESTREAM_BUCKET: ${LITESTREAM_BUCKET:-}
+      LITESTREAM_ENDPOINT: ${LITESTREAM_ENDPOINT:-}
+    volumes:
+      - api-data:/data
+      - ./litestream.yml:/etc/litestream.yml:ro
+    tmpfs: [/tmp]
+
+volumes:
+  api-data:

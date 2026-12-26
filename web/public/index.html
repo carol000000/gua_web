@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>青呱 GUA</title>
+</head>
+<body>
+  <!-- 佔位頁：把你的網站檔案放進 web/public/ 取代這個檔案 -->
+  <h1>青呱GUA的窩</h1>
+  <p>施工中 🐸</p>
+  <p id="api">正在問後端...</p>
+  <script>
+    fetch('/api/hello').then(r => r.text()).then(t => {
+      document.getElementById('api').textContent = '後端說：' + t;
+    }).catch(() => {
+      document.getElementById('api').textContent = '後端沒回應';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[Unit]
+Description=gua_web: 阻擋容器連到區網與伺服器本機
+After=docker.service
+# Docker 重啟時跟著重新套用
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/gua-firewall apply
+ExecStop=/usr/local/sbin/gua-firewall remove
+
+[Install]
+WantedBy=docker.service

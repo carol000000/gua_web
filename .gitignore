@@ -1,0 +1,15 @@
+# 伺服器上的機密與狀態，絕對不要 commit
+deploy/.env
+deploy/api.env
+deploy/tags.env*
+
+# 前端產物
+web/dist/
+web/node_modules/
+web/.astro/
+
+# 後端產物
+api/api
+*.db
+*.db-shm
+*.db-wal
