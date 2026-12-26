@@ -1,0 +1,43 @@
+# 每週一檢查一次有沒有新版本，有的話自動開 PR。
+# PR 會跑 check.yml（只 build、跑測試，不部署）；看到綠勾勾再按 Merge，merge 之後才會部署。
+version: 2
+updates:
+  # GitHub Actions（actions/checkout、docker/build-push-action、tailscale/github-action…）
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "09:00", timezone: Asia/Taipei }
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message: { prefix: "deps(actions)" }
+
+  # 前端映像檔：caddy、node
+  - package-ecosystem: docker
+    directory: /web
+    schedule: { interval: weekly, day: monday, time: "09:00", timezone: Asia/Taipei }
+    ignore:
+      # Node 奇數版（25、27…）不是 LTS，只跟偶數大版本
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+    commit-message: { prefix: "deps(web)" }
+
+  # 後端映像檔：golang、distroless
+  - package-ecosystem: docker
+    directory: /api
+    schedule: { interval: weekly, day: monday, time: "09:00", timezone: Asia/Taipei }
+    commit-message: { prefix: "deps(api)" }
+
+  # Go 套件（之後 go get 的東西，例如 modernc.org/sqlite）
+  - package-ecosystem: gomod
+    directory: /api
+    schedule: { interval: weekly, day: monday, time: "09:00", timezone: Asia/Taipei }
+    groups:
+      go:
+        patterns: ["*"]
+    commit-message: { prefix: "deps(go)" }
+
+  # 伺服器上的 cloudflared、litestream
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    schedule: { interval: weekly, day: monday, time: "09:00", timezone: Asia/Taipei }
+    commit-message: { prefix: "deps(deploy)" }
