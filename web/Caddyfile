@@ -24,9 +24,10 @@
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 		# 告訴瀏覽器：接下來 180 天只能用 https 連這個網站
 		Strict-Transport-Security "max-age=15552000; includeSubDomains"
-		# CSP：只允許從這些地方載入程式碼。先用 Report-Only（只在 console 警告、不擋），
-		# 確認沒有誤擋之後再改成 Content-Security-Policy
-		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+		# CSP：只允許從這些地方載入程式碼。之後如果網站要載入新的外部網站的東西
+		# （例如嵌入 YouTube），要在這裡加上那個網域，不然會被瀏覽器擋掉。
+		# 除錯時可以暫時改成 Content-Security-Policy-Report-Only（只警告、不擋）
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
 		-Server
 	}
 
