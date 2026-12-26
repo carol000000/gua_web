@@ -24,7 +24,7 @@ assets/js/comics.js   * 漫畫章節和插圖清單
 assets/css/docs.css   全站唯一的樣式
 
 images/  comics/      圖片
-html/gua.html, html/abc.html   彩蛋
+html/gua.html         彩蛋
 ```
 
 ## 新增文章
