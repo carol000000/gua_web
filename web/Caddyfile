@@ -43,6 +43,10 @@
 		file_server
 	}
 
+	# www.guatw.net → guatw.net（只留一個正式網址，對搜尋引擎比較好）
+	@www host www.guatw.net
+	redir @www https://guatw.net{uri} 301
+
 	# 舊網址轉新網址（跟 404.html 裡的清單一樣；伺服器端 301 對搜尋引擎比較友善）
 	redir /html/main.html / 301
 	redir /html/link.html /friends/ 301
