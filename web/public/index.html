@@ -7,74 +7,72 @@
   <meta name="description" content="青呱 GUA 的個人網站：自我介紹、朋友們、文章心得、筆記和各種小東西。">
   <link rel="icon" href="/images/mark.png">
   <link rel="stylesheet" href="/assets/css/docs.css">
+  <link rel="stylesheet" href="/assets/css/home.css">
   <script src="/assets/js/site.js"></script>
   <script src="/assets/js/layout.js"></script>
 </head>
-<body>
-<main class="doc">
+<body class="home">
+<!--
+  首頁（跟其他頁不一樣，不用側欄版型）
+  - 每一區（.h-page）是一整個畫面，滑一下跳一格
+  - 跳到某一格時，裡面的東西會「轉」進來：data-r="flip | spin | whirl | door"
+  - 動畫程式在 /assets/js/home.js，樣式在 /assets/css/home.css
+  - 選單最後才出現：滑到「要去哪裡？」時，頂欄的連結才會跑出來
+-->
+<header class="hb">
+  <a class="hb-brand" href="/"><img src="/images/mark.png" alt="">青呱 GUA</a>
+  <nav class="hb-links" id="hbLinks" aria-label="主要分類"></nav>
+  <button class="hb-btn hb-burger" id="burger" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="drop">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+<!-- 按三條線：整個畫面往左推，右邊滑出選單（內容從 site.js 的 nav 產生） -->
+<nav class="side" id="drop" aria-label="選單" inert></nav>
+<div class="shade" id="shade" aria-hidden="true"></div>
 
-  <!-- 自我介紹 -->
-  <section class="hero no-toc">
-    <div class="hero-text">
-      <p class="eyebrow">青呱GUA的窩</p>
-      <h1>我是 <span class="accent">青呱</span> GUA</h1>
-      <p class="hero-sub">高中生・廢物一枚・YouTube訂閱三位數</p>
-      <p>最喜歡喀嘣脆的 TNT，只寫得出 <code>hello_word("print")</code>，喜歡玩 Minecraft 和拆家。</p>
-      <ul class="chips" aria-label="碰過的">
-        <li><span class="chip"><img src="/images/java.png" alt="">Java</span></li>
-        <li><span class="chip"><img src="/images/python.png" alt="">Python</span></li>
-        <li><span class="chip"><img src="/images/html.png" alt="">HTML</span></li>
-        <li><span class="chip"><img src="/images/CSS.png" alt="">CSS</span></li>
-      </ul>
-      <ul class="chips" aria-label="連結">
-        <li><a class="chip" href="https://github.com/carol000000" target="_blank" rel="noopener"><img src="/images/github.png" alt="">GitHub</a></li>
-        <li><a class="chip" href="https://www.youtube.com/@SoleMender49284" target="_blank" rel="noopener"><img src="/images/youtube.png" alt="">YouTube</a></li>
-      </ul>
+<main class="home-main">
+
+  <!-- 每一區都是一整個畫面，滑一下就跳一格（CSS scroll-snap） -->
+
+  <!-- 1. 開場 -->
+  <section class="h-page h-hero" id="hero">
+    <div class="h-hero-text" data-r="flip">
+      <p class="h-eyebrow">青呱GUA的窩</p>
+      <h1>我是<br><span class="accent">青呱</span> GUA</h1>
+      <p class="h-sub">高中生・廢物一枚・YouTube訂閱三位數</p>
     </div>
-    <img class="hero-avatar" src="/images/IMG_9209.png" alt="青呱的頭像">
+    <div class="h-av" data-r="whirl"><img class="h-avatar" src="/images/IMG_9209.png" alt="青呱的頭像"></div>
+    <p class="h-scroll" aria-hidden="true">往下滑 <span>↓</span></p>
   </section>
 
-  <!-- 要去哪裡 -->
-  <h2>要去哪裡？</h2>
-  <div class="card-grid cols-2">
-    <a class="card" href="/friends/">
-      <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></span>
-      <span class="card-title">朋友們</span>
-      <span class="card-desc">歡迎來加友站</span>
-      <span class="card-more">去看看 →</span>
-    </a>
-    <a class="card" href="/posts/">
-      <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span>
-      <span class="card-title">文章心得</span>
-      <span class="card-desc">想到什麼寫什麼。</span>
-      <span class="card-more">去看看 →</span>
-    </a>
-    <a class="card" href="/notes/">
-      <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg></span>
-      <span class="card-title">筆記</span>
-      <span class="card-desc">記錄</span>
-      <span class="card-more">去看看 →</span>
-    </a>
-    <a class="card" href="/other/">
-      <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span>
-      <span class="card-title">其他</span>
-      <span class="card-desc">漫畫、插圖、等小東西。</span>
-      <span class="card-more">去看看 →</span>
-    </a>
-  </div>
+  <!-- 2. 關於我 -->
+  <section class="h-page h-about">
+    <p class="h-label" data-r="flip">關於我</p>
+    <p class="h-big" data-r="flip">最喜歡喀嘣脆的 <b>TNT</b>，</p>
+    <p class="h-big" data-r="flip">只寫得出 <code>hello_word("print")</code>，</p>
+    <p class="h-big" data-r="flip">喜歡玩 <b>Minecraft</b> 和<b class="accent">拆家</b>。</p>
+  </section>
 
-  <h2>最近更新</h2>
-  <div id="recent"></div>
+  <!-- 3. 目標 -->
+  <section class="h-page h-goals">
+    <img class="h-mascot" data-r="whirl" src="/images/trpd-480.webp" alt="" width="240" height="240">
+    <p class="h-label" data-r="flip">目標</p>
+    <ol class="h-goal-list">
+      <li data-r="spin"><span>01</span>做出一個作業系統</li>
+      <li data-r="spin"><span>02</span>學熟 C</li>
+      <li data-r="spin"><span>03</span>APCS 考到 4 3</li>
+      <li data-r="spin"><span>04</span>把待辦的想法做完</li>
+    </ol>
+  </section>
 
-  <h2>目標</h2>
-  <ul>
-    <li>做出一個作業系統</li>
-    <li>學熟 C</li>
-    <li>APCS 考到 4 3</li>
-    <li>把待辦的想法做完</li>
-  </ul>
-
+  <!-- 4. 選單（最後才出現，內容從 site.js 的 nav 產生） -->
+  <section class="h-page h-menu" id="menu">
+    <h2 data-r="flip">要去哪裡？</h2>
+    <div class="h-menu-grid" id="menuGrid"></div>
+    <footer class="h-foot">© 青呱 GUA · <a href="https://github.com/carol000000/gua_web" target="_blank" rel="noopener">GitHub</a></footer>
+  </section>
 </main>
-<script>GUA.renderRecent("#recent", 5);</script>
+
+<script src="/assets/js/home.js"></script>
 </body>
 </html>

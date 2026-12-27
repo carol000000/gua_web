@@ -2,104 +2,63 @@
    青呱 GUA — 文檔風全站樣式（全站只用這一份）
    ========================================================= */
 
-/* ---------- 顏色（淺色） ---------- */
+/* ---------- 顏色：蠟筆畫風（照 /images/trpd.png 那隻三角錐） ----------
+   全站只有淺色。想換顏色改這裡就好。 */
 :root {
-  --bg: #ffffff;
-  --bg-soft: #f6f8fa;
-  --bg-mute: #eef1f4;
-  --text: #1f2328;
-  --text-2: #4b5560;
-  --text-3: #7a838d;
-  --border: #e1e5ea;
-  --divider: #eaedf1;
-  --accent: #1c6dd0;          /* 主色：藍 */
-  --accent-soft: rgba(28, 109, 208, 0.1);
-  --accent-text: #1a5fb4;
-  --orange: #f76707;          /* 點綴：橘 */
-  --orange-soft: rgba(247, 103, 7, 0.1);
-  --orange-text: #d9480f;
-  --code-bg: #f3f5f8;
-  --tip: #1c6dd0;
-  --warn: #f76707;
-  --green: #2f9e44;
-  --danger: #c92a2a;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 4px 16px rgba(0, 0, 0, .05);
+  color-scheme: light;
+
+  /* 蠟筆的顏色 */
+  --paper: #fffaf0;    /* 紙 */
+  --ink: #c8400a;      /* 外框：磚紅 */
+  --ink-2: #8a3a14;    /* 深一點的磚紅（次要文字） */
+  --cone: #ff8a1f;     /* 三角錐的橘 */
+  --brick: #ff5b1f;    /* 三角錐底座的紅橘 */
+  --sun: #ffdd5c;      /* 身體的黃 */
+  --eye: #5a4ff2;      /* 眼睛的藍 */
+  --chalk: #fffdf8;    /* 白條紋 */
+  --line: 4px;         /* 外框粗細 */
+  /* 蠟筆顆粒：疊在色塊上面 */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.1 0 0 0 -0.52'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  /* 手畫的歪歪圓角 */
+  --blob: 28px 60px 22px 70px / 60px 24px 70px 30px;
+
+  /* 給各元件用的名字（沿用原本的變數名，對應到上面的蠟筆色） */
+  --bg: var(--paper);
+  --bg-soft: #fff3dc;
+  --bg-mute: #ffe9c2;
+  --text: #4a2410;
+  --text-2: var(--ink-2);
+  --text-3: #b0745a;
+  --border: #ecc4a2;
+  --divider: #f2d8bd;
+  --accent: var(--ink);
+  --accent-soft: rgba(255, 221, 92, .45);
+  --accent-text: var(--ink);
+  --orange: var(--brick);
+  --orange-soft: rgba(255, 138, 31, .16);
+  --orange-text: #d9470f;
+  --code-bg: #fff3dc;
+  --tip: var(--eye);
+  --warn: var(--cone);
+  --green: #3f9a3a;
+  --danger: #d8321b;
+  --shadow: none;
 
   --top-h: 60px;
   --sb-w: 264px;
   --toc-w: 220px;
   --content-w: 760px;
-  --radius: 10px;
+  --radius: 14px;
   --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* 程式碼高亮 */
-  --hl-kw: #cf222e;
-  --hl-str: #0a3069;
-  --hl-com: #6e7781;
-  --hl-num: #0550ae;
-  --hl-fn: #8250df;
-  --hl-type: #953800;
-}
-
-/* ---------- 顏色（深色） ---------- */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #14171b;
-    --bg-soft: #1b1f24;
-    --bg-mute: #23282e;
-    --text: #e6e8eb;
-    --text-2: #b0b7c0;
-    --text-3: #858d97;
-    --border: #2d333b;
-    --divider: #252a31;
-    --accent: #4dabf7;
-    --accent-soft: rgba(77, 171, 247, 0.14);
-    --accent-text: #74c0fc;
-    --orange: #ff922b;
-    --orange-soft: rgba(255, 146, 43, 0.15);
-    --orange-text: #ffa94d;
-    --code-bg: #1c2127;
-    --tip: #4dabf7;
-    --warn: #ff922b;
-    --green: #69db7c;
-    --danger: #ff8787;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
-    --hl-kw: #ff7b72;
-    --hl-str: #a5d6ff;
-    --hl-com: #8b949e;
-    --hl-num: #79c0ff;
-    --hl-fn: #d2a8ff;
-    --hl-type: #ffa657;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #14171b;
-  --bg-soft: #1b1f24;
-  --bg-mute: #23282e;
-  --text: #e6e8eb;
-  --text-2: #b0b7c0;
-  --text-3: #858d97;
-  --border: #2d333b;
-  --divider: #252a31;
-  --accent: #4dabf7;
-  --accent-soft: rgba(77, 171, 247, 0.14);
-  --accent-text: #74c0fc;
-  --orange: #ff922b;
-  --orange-soft: rgba(255, 146, 43, 0.15);
-  --orange-text: #ffa94d;
-  --code-bg: #1c2127;
-  --tip: #4dabf7;
-  --warn: #ff922b;
-  --green: #69db7c;
-  --danger: #ff8787;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
-  --hl-kw: #ff7b72;
-  --hl-str: #a5d6ff;
-  --hl-com: #8b949e;
-  --hl-num: #79c0ff;
-  --hl-fn: #d2a8ff;
-  --hl-type: #ffa657;
+  --hl-kw: #d8321b;
+  --hl-str: #3a7d1e;
+  --hl-com: #a07a62;
+  --hl-num: var(--eye);
+  --hl-fn: #8a3fd0;
+  --hl-type: #b35a00;
 }
 
 /* ---------- 基本 ---------- */
@@ -922,6 +881,271 @@ a.btn-primary:hover { color: var(--bg); filter: brightness(1.08); }
 }
 .site-footer a { color: inherit; }
 
+/* =====================================================================
+   蠟筆畫風（全站）
+   做法：
+   - 色塊 + 外框畫在 ::after，整個用 SVG 濾鏡 #crayon 扭歪 → 形狀歪歪的、邊毛毛的
+     （濾鏡由 layout.js 塞進每一頁）
+   - 第二筆細外框畫在 ::before，用 #crayon2 → 像描了好幾次
+   - 分隔線用 #crayon-line
+   - 字放在上面，不會被濾鏡弄糊
+   每個元件只要設定 --fill（底色）就好
+   ===================================================================== */
+.crayon-defs { position: absolute; width: 0; height: 0; }
+/* 滑鼠的蠟筆尾巴（layout.js 畫的）：蓋在最上面，但不擋點擊 */
+.crayon-trail { position: fixed; inset: 0; z-index: 9999; width: 100vw; height: 100vh; pointer-events: none; }
+body { background: var(--paper); }
+::selection { background: var(--sun); color: var(--text); }
+
+/* --- 共用：蠟筆色塊 --- */
+.card, .callout, .friend, .btn, .pager a, .tag, .pdf-badge,
+.list-filters button, .pagination button {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+.card::after, .callout::after, .friend::after, .btn::after, .pager a::after, .tag::after, .pdf-badge::after,
+.list-filters button::after, .pagination button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fill, var(--chalk));
+  border: var(--line) solid var(--ink);
+  border-radius: var(--blob);
+  filter: url(#crayon);
+  pointer-events: none;
+}
+/* 第二筆（只給大一點的東西，小按鈕畫兩筆會太亂） */
+.card::before, .callout::before, .friend::before, .pager a::before {
+  content: "";
+  position: absolute;
+  inset: -3px 2px 1px -2px;
+  z-index: -1;
+  border: 2px solid var(--ink);
+  border-radius: var(--blob);
+  filter: url(#crayon2);
+  opacity: .7;
+  rotate: .7deg;
+  pointer-events: none;
+}
+/* 小東西：線細一點、形狀像橢圓 */
+.btn, .tag, .list-filters button, .pagination button, .pdf-badge {
+  --line: 3px;
+  --blob: 45% 55% 40% 60% / 60% 40% 55% 45%;
+}
+
+/* --- 共用：蠟筆線 --- */
+.topbar::after, .post-head::after, .entry::after, .chapter-list a::after, .doc h2::before, .pager::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14px;
+  border-bottom: 3px solid var(--ink);
+  filter: url(#crayon-line);
+  pointer-events: none;
+}
+.topbar { border-bottom: 0; background: color-mix(in srgb, var(--paper) 90%, transparent); }
+.topbar::after { bottom: 0; }
+.post-head { position: relative; border-bottom: 0; }
+.post-head::after { bottom: 0; opacity: .55; }
+.entry, .chapter-list a { position: relative; border-bottom: 0 !important; }
+.entry::after, .chapter-list a::after { bottom: 0; opacity: .35; border-bottom-width: 2px; }
+.chapter-list { border-top: 0; }
+.doc h2 { border-top: 0; color: var(--ink); }
+.doc h2::before { top: -14px; opacity: .45; }
+.pager { position: relative; border-top: 0; }
+.pager::before { top: -14px; opacity: .45; }
+.doc hr { height: 14px; border: 0; border-bottom: 3px solid var(--ink); opacity: .4; filter: url(#crayon-line); }
+
+/* --- 字 --- */
+a { color: var(--ink); }
+/* 文章裡的一般連結：滑過去畫一條黃色螢光筆 */
+.doc a:not([class]):hover { text-decoration: none; background: linear-gradient(transparent 60%, var(--accent-soft) 60%); }
+.doc h1 { color: var(--ink); text-shadow: 3px 3px 0 var(--sun); font-weight: 900; }
+.doc h3 { color: var(--ink-2); }
+.eyebrow { color: var(--eye); font-weight: 800; }
+.lead { color: var(--ink-2); }
+.doc :not(pre) > code { background: var(--accent-soft); color: var(--ink-2); }
+.doc pre { border: 3px solid var(--ink); border-radius: 18px 26px 16px 24px / 24px 16px 26px 18px; background: var(--bg-soft); }
+.doc blockquote { border-left: 4px dashed var(--cone); color: var(--ink-2); }
+.doc th { background: var(--accent-soft); color: var(--ink-2); }
+.doc th, .doc td { border-color: var(--border); }
+.post-body img { border-radius: 14px; }
+.anchor { color: var(--cone); }
+
+/* --- 頂欄、側欄、目錄 --- */
+.brand { color: var(--ink); font-weight: 900; }
+.top-link { color: var(--ink-2); font-weight: 700; }
+.top-link:hover { color: var(--ink); background: var(--accent-soft) !important; }
+.top-link.active { color: var(--ink); background: linear-gradient(transparent 60%, var(--sun) 60%); }
+.icon-btn { color: var(--ink); }
+.icon-btn:hover { background: var(--accent-soft); }
+.sidebar { border-right: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent); }
+.sb-title { color: var(--ink); font-weight: 800; }
+/* 側欄目前在哪一區：不加框，只把字變成磚紅、加粗 */
+.sb-title.active { background: none; color: var(--ink); font-weight: 900; }
+.sb-link { color: var(--ink-2); }
+.sb-link.active { color: var(--ink); border-left: 3px solid var(--cone); font-weight: 800; }
+.sb-fold summary { color: var(--ink-2); }
+.toc ul { border-left: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent); }
+.toc-title { color: var(--ink); }
+.toc a.active { color: var(--ink); border-left: 3px solid var(--cone); font-weight: 700; }
+
+/* --- 卡片 --- */
+.card { --fill: var(--grain), var(--sun); border: 0; transition: rotate .3s cubic-bezier(.2, 1.4, .4, 1), translate .3s; }
+.card-grid > .card:nth-child(4n+1) { rotate: -1.5deg; }
+.card-grid > .card:nth-child(4n+2) { rotate: 1deg; --fill: var(--grain), var(--cone); --blob: 70px 24px 60px 30px / 30px 66px 26px 58px; }
+.card-grid > .card:nth-child(4n+3) { rotate: .8deg; --fill: var(--grain), var(--chalk); --blob: 40px 20px 64px 26px / 22px 58px 30px 64px; }
+.card-grid > .card:nth-child(4n+4) { rotate: -1deg; --fill: var(--grain), var(--brick); --blob: 22px 66px 30px 56px / 64px 30px 60px 22px; }
+.card-grid > .card:nth-child(4n+2), .card-grid > .card:nth-child(4n+4) { color: #fff; }
+.card-grid > .card:nth-child(4n+2) :is(.card-desc, .card-more, .card-icon svg),
+.card-grid > .card:nth-child(4n+4) :is(.card-desc, .card-more, .card-icon svg) { color: #fff; }
+a.card:hover { rotate: 0deg; translate: 0 -5px; transform: none; }
+.card-icon { background: none; }
+.card-icon svg { color: var(--ink); }
+a.card:hover .card-icon { background: none; }
+a.card:hover .card-icon svg { color: var(--eye); }
+.card-title { font-weight: 900; }
+.card-desc { color: var(--ink-2); }
+
+/* --- 提示框 --- */
+.callout { --fill: var(--grain), var(--bg-soft); border-left: 0; padding: 16px 20px; }
+.callout.tip { --fill: var(--grain), #fff0b8; }
+.callout.success { --fill: var(--grain), #e6f5d6; }
+.callout.warning { --fill: var(--grain), #ffe2c4; }
+.callout.danger { --fill: var(--grain), #ffd9cf; }
+.callout-title { color: var(--ink); }
+
+/* --- 朋友 --- */
+.friend { --fill: var(--grain), var(--chalk); transition: rotate .3s cubic-bezier(.2, 1.4, .4, 1), translate .3s; }
+.friends > .friend:nth-child(odd) { rotate: -.8deg; }
+.friends > .friend:nth-child(even) { rotate: .8deg; --blob: 70px 24px 60px 30px / 30px 66px 26px 58px; }
+a.friend:hover { rotate: 0deg; translate: 0 -4px; }
+.friend img { box-shadow: 0 0 0 3px var(--ink); }
+.friend-name { color: var(--ink); font-weight: 900; }
+
+/* --- 按鈕、標籤、篩選、分頁 --- */
+.btn { --fill: var(--chalk); color: var(--ink); font-weight: 700; }
+a.btn:hover { color: var(--ink); translate: 0 -2px; }
+.btn-primary { --fill: var(--grain), var(--cone); color: #fff !important; }
+.tag { --fill: var(--sun); color: var(--ink-2); font-weight: 700; padding: 0 10px; }
+.tag.hot { --fill: var(--cone); color: #fff; }
+.list-filters button { --fill: var(--chalk); color: var(--ink-2); font-weight: 600; }
+.list-filters button[aria-pressed="true"] { --fill: var(--grain), var(--cone); color: #fff; }
+.pagination button { --fill: var(--chalk); color: var(--ink); }
+.pagination button[aria-current="page"] { --fill: var(--grain), var(--cone); color: #fff; }
+.pdf-badge { --fill: var(--grain), var(--cone); color: #fff; }
+.pager a { --fill: var(--grain), var(--chalk); color: var(--ink); }
+.pager a:hover { translate: 0 -3px; }
+
+/* --- 輸入框（不能用 ::after，所以用粗框 + 歪圓角） --- */
+.list-search, .chapter-nav select {
+  border: 3px solid var(--ink);
+  border-radius: 18px 26px 16px 24px / 24px 16px 26px 18px;
+  background: var(--chalk);
+  color: var(--text);
+}
+.list-search:focus { border-color: var(--ink); box-shadow: 0 0 0 4px var(--accent-soft); }
+
+/* --- 圖片外框 --- */
+.entry-cover, .post-cover, .series-cover, .chapter-list img {
+  border: 3px solid var(--ink);
+  border-radius: 14px 20px 12px 18px / 18px 12px 20px 14px;
+  background: var(--chalk);
+  box-shadow: none;
+}
+.gallery button { border: 3px solid var(--ink); border-radius: 14px 20px 12px 18px / 18px 12px 20px 14px; background: var(--chalk); }
+.pdf-sheet { border: 3px solid var(--ink); box-shadow: none; }
+
+/* --- 其他 --- */
+.entry-title { color: var(--text); }
+.entry:hover .entry-title { color: var(--ink); }
+.entry-meta, .ch-meta, .post-meta { color: var(--text-3); }
+.spoiler { background: var(--ink-2); }
+.spoiler.revealed { background: var(--accent-soft); }
+.site-footer a { color: var(--ink); }
+.pdf-bar { background: color-mix(in srgb, var(--paper) 92%, transparent); border-bottom: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent); }
+
+/* --- 交換友站的「終端機」：改成蠟筆紙卡（內容、Copy 功能都一樣） --- */
+.term {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  margin: 8px 0 28px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  rotate: -.6deg;
+  font-family: var(--mono);
+}
+.term::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--grain), var(--chalk);
+  border: var(--line) solid var(--ink);
+  border-radius: 26px 18px 30px 16px / 16px 30px 18px 26px;
+  filter: url(#crayon);
+  pointer-events: none;
+}
+.term::before {
+  content: "";
+  position: absolute;
+  inset: -3px 2px 1px -2px;
+  z-index: -1;
+  border: 2px solid var(--ink);
+  border-radius: 26px 18px 30px 16px / 16px 30px 18px 26px;
+  filter: url(#crayon2);
+  opacity: .7;
+  rotate: .8deg;
+  pointer-events: none;
+}
+.term-bar { background: none; border-bottom: 0; height: 48px; padding: 0 14px; }
+.term-bar::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 14px;
+  border-bottom: 3px dashed var(--cone);
+  filter: url(#crayon-line);
+}
+.term-title { color: var(--ink); font-weight: 900; }
+.term-icon { border-radius: 8px; }
+.term-copy {
+  isolation: isolate;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  font-weight: 800;
+}
+.term-copy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--grain), var(--cone);
+  border: 3px solid var(--ink);
+  border-radius: 45% 55% 40% 60% / 60% 40% 55% 45%;
+  filter: url(#crayon);
+}
+.term-copy:hover { background: none; translate: 0 -2px; }
+.term-body { padding: 12px 20px 18px; color: var(--text); }
+.term-prompt .u { color: #3f9a3a; }
+.term-prompt .d { color: var(--eye); }
+.term-key { color: var(--ink); font-weight: 800; }
+.term-cursor { background: var(--cone); }
+
 /* ---------- 響應式 ---------- */
 @media (max-width: 1180px) {
   .shell { grid-template-columns: var(--sb-w) minmax(0, 1fr); }
@@ -931,7 +1155,6 @@ a.btn-primary:hover { color: var(--bg); filter: brightness(1.08); }
   .shell { grid-template-columns: minmax(0, 1fr); }
   .menu-btn { display: inline-grid; }
   .top-links { display: none; }
-  .theme-btn { margin-left: auto; }
   .topbar { padding: 0 16px; }
   .sidebar {
     position: fixed;

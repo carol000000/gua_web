@@ -8,24 +8,6 @@
 (function () {
   "use strict";
 
-  /* ---------- 主題（淺色 / 深色） ---------- */
-  var THEME_KEY = "gua-theme";
-  function loadTheme() {
-    try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; }
-  }
-  function saveTheme(v) {
-    try { localStorage.setItem(THEME_KEY, v); } catch (e) { /* 忽略 */ }
-  }
-  var saved = loadTheme();
-  if (saved === "light" || saved === "dark") {
-    document.documentElement.setAttribute("data-theme", saved);
-  }
-  function isDark() {
-    var t = document.documentElement.getAttribute("data-theme");
-    if (t) return t === "dark";
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  }
-
   var SITE = window.SITE || { title: "", nav: [] };
   var GUA = (window.GUA = {});
 
@@ -113,8 +95,7 @@
         '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
       "</button>" +
       '<a class="brand" href="/"><img src="' + SITE.logo + '" alt="">' + GUA.esc(SITE.title) + "</a>" +
-      '<nav class="top-links" aria-label="主要分類">' + links + "</nav>" +
-      '<button class="icon-btn theme-btn" type="button" aria-label="切換深色模式"></button>';
+      '<nav class="top-links" aria-label="主要分類">' + links + "</nav>";
     return bar;
   }
 
@@ -398,8 +379,182 @@
     });
   };
 
+  /* ---------- 蠟筆濾鏡 ----------
+     全站的手繪線條、色塊都用這幾個 SVG 濾鏡（CSS 裡寫 filter: url(#crayon)）。
+     濾鏡一定要在同一個頁面裡，所以由這裡塞進每一頁。
+     - crayon       色塊 + 外框：大範圍扭歪（亂）→ 邊緣抖動（細）→ 雜訊挖小洞（蠟筆感）
+     - crayon2      第二筆外框：同樣做法、換一組亂數，疊上去像描了好幾次
+     - crayon-line  線條用：只抖不大扭 */
+  function addCrayonFilters() {
+    if (document.getElementById("crayon")) return;
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("class", "crayon-defs");
+    svg.innerHTML = [
+      '<filter id="crayon" x="-15%" y="-15%" width="130%" height="130%">',
+      '<feTurbulence type="fractalNoise" baseFrequency="0.013" numOctaves="2" seed="11" result="big"/>',
+      '<feDisplacementMap in="SourceGraphic" in2="big" scale="16" result="shape"/>',
+      '<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="4" result="fine"/>',
+      '<feDisplacementMap in="shape" in2="fine" scale="2.5" result="rough"/>',
+      '<feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="9" result="dots"/>',
+      '<feColorMatrix in="dots" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.7" result="mask"/>',
+      '<feComposite in="rough" in2="mask" operator="in"/>',
+      '</filter>',
+      '<filter id="crayon2" x="-15%" y="-15%" width="130%" height="130%">',
+      '<feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="23" result="big"/>',
+      '<feDisplacementMap in="SourceGraphic" in2="big" scale="12" result="shape"/>',
+      '<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="31" result="fine"/>',
+      '<feDisplacementMap in="shape" in2="fine" scale="3" result="rough"/>',
+      '<feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="17" result="dots"/>',
+      '<feColorMatrix in="dots" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.1" result="mask"/>',
+      '<feComposite in="rough" in2="mask" operator="in"/>',
+      '</filter>',
+      '<filter id="crayon-line" x="-5%" y="-60%" width="110%" height="220%">',
+      '<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="big"/>',
+      '<feDisplacementMap in="SourceGraphic" in2="big" scale="6" result="shape"/>',
+      '<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="2" result="fine"/>',
+      '<feDisplacementMap in="shape" in2="fine" scale="3" result="rough"/>',
+      '<feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="5" result="dots"/>',
+      '<feColorMatrix in="dots" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.9" result="mask"/>',
+      '<feComposite in="rough" in2="mask" operator="in"/>',
+      '</filter>'
+    ].join("");
+    document.body.insertBefore(svg, document.body.firstChild);
+  }
+
+  /* ---------- 蠟筆尾巴 + 點擊噴開 ----------
+     蓋一張透明 canvas 在整個畫面上：
+     - 滑鼠移動 / 手指滑動：畫一條橘色蠟筆線，舊的地方慢慢變細、變淡、消失
+     - 點一下 / 手指點一下：蠟筆往外噴開一圈短短的筆觸
+     開了「減少動態效果」就不畫；canvas 不擋點擊（pointer-events: none） */
+  function startCrayonTrail() {
+    if (!window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var LIFE = 450;          // 尾巴的一個點活多久（毫秒）
+    var WIDTH = 7;           // 尾巴最粗的地方幾 px
+    var STRANDS = 4;         // 一筆由幾條細線組成（看起來毛毛的，像蠟筆）
+    var SPLASH = 12;         // 點一下噴出幾筆
+    var SPLASH_LIFE = 700;   // 噴出來的筆觸活多久（毫秒）
+
+    var css = getComputedStyle(document.documentElement);
+    function c(name, fallback) { return css.getPropertyValue(name).trim() || fallback; }
+    var color = c("--cone", "#ff8a1f");
+    var splashColors = [c("--cone", "#ff8a1f"), c("--brick", "#ff5b1f"), c("--sun", "#ffdd5c"), c("--ink", "#c8400a")];
+
+    var cv = document.createElement("canvas");
+    cv.className = "crayon-trail";
+    cv.setAttribute("aria-hidden", "true");
+    document.body.appendChild(cv);
+    var ctx = cv.getContext("2d");
+    var dpr = 1, pts = [], bits = [], running = false;
+
+    function size() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = innerWidth * dpr;
+      cv.height = innerHeight * dpr;
+    }
+    size();
+    window.addEventListener("resize", size);
+
+    function wake() { if (!running) { running = true; requestAnimationFrame(draw); } }
+
+    // 尾巴加一個點：每個點先決定好每條細線偏多少，畫的時候才不會一直閃
+    function addPoint(x, y) {
+      var off = [];
+      for (var k = 0; k < STRANDS; k++) off.push([(Math.random() - .5) * WIDTH * .9, (Math.random() - .5) * WIDTH * .9]);
+      pts.push({ x: x, y: y, t: performance.now(), off: off });
+      wake();
+    }
+    // 噴開：一圈往外飛的小筆觸，角度、速度、顏色、粗細都隨機
+    function splash(x, y) {
+      var now = performance.now();
+      for (var i = 0; i < SPLASH; i++) {
+        var ang = (i / SPLASH) * Math.PI * 2 + (Math.random() - .5) * .6;
+        var speed = 14 + Math.random() * 24;               // 飛多遠（px）
+        bits.push({
+          x: x, y: y, ang: ang, dist: speed, t: now,
+          w: 2 + Math.random() * 2.5,
+          color: splashColors[Math.floor(Math.random() * splashColors.length)],
+          wob: (Math.random() - .5) * .8                   // 飛的時候稍微彎
+        });
+      }
+      wake();
+    }
+
+    // 滑鼠、觸控筆：用 pointermove
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") return;                // 手指交給下面的 touchmove
+      addPoint(e.clientX, e.clientY);
+    }, { passive: true });
+    // 手指：用 touchmove（手指一滑，瀏覽器開始捲動後就收不到 pointermove 了）
+    window.addEventListener("touchmove", function (e) {
+      var t = e.touches[0];
+      if (t) addPoint(t.clientX, t.clientY);
+    }, { passive: true });
+    window.addEventListener("touchend", function () { pts.push(null); }, { passive: true });
+    document.addEventListener("mouseleave", function () { pts.push(null); });
+    // 點一下（滑鼠、手指都算）
+    window.addEventListener("pointerdown", function (e) { splash(e.clientX, e.clientY); }, { passive: true });
+
+    function ease(t) { return 1 - Math.pow(1 - t, 3); }    // 一開始飛很快，後面慢下來
+
+    function draw(now) {
+      while (pts.length && (pts[0] === null || now - pts[0].t > LIFE)) pts.shift();
+      bits = bits.filter(function (b) { return now - b.t < SPLASH_LIFE; });
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.lineCap = "round";
+
+      // 尾巴
+      ctx.strokeStyle = color;
+      for (var i = 1; i < pts.length; i++) {
+        var a = pts[i - 1], b = pts[i];
+        if (!a || !b) continue;
+        var life = 1 - (now - b.t) / LIFE;                // 1 = 剛畫的，0 = 快消失
+        if (life <= 0) continue;
+        for (var k = 0; k < STRANDS; k++) {
+          ctx.globalAlpha = life * (k === 0 ? .9 : .45);
+          ctx.lineWidth = Math.max(.6, WIDTH * life * (k === 0 ? .55 : .3));
+          ctx.beginPath();
+          ctx.moveTo(a.x + a.off[k][0] * life, a.y + a.off[k][1] * life);
+          ctx.lineTo(b.x + b.off[k][0] * life, b.y + b.off[k][1] * life);
+          ctx.stroke();
+        }
+      }
+
+      // 噴開的筆觸：從「前一點」畫到「現在這點」，像一小段一小段蠟筆
+      bits.forEach(function (b) {
+        var p = (now - b.t) / SPLASH_LIFE;                // 0 → 1
+        var d0 = b.dist * ease(Math.max(0, p - .25)) * .9, d1 = b.dist * ease(p);
+        var a0 = b.ang + b.wob * p - b.wob * .25, a1 = b.ang + b.wob * p;
+        ctx.globalAlpha = 1 - p * p;                       // 先很清楚，最後才淡掉
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = b.w * (1 - p * .6);
+        ctx.beginPath();
+        ctx.moveTo(b.x + Math.cos(a0) * d0, b.y + Math.sin(a0) * d0);
+        ctx.lineTo(b.x + Math.cos(a1) * d1, b.y + Math.sin(a1) * d1);
+        ctx.stroke();
+        // 旁邊再一條細的，像蠟筆的毛邊
+        ctx.lineWidth = b.w * .35;
+        ctx.globalAlpha = (1 - p * p) * .5;
+        ctx.beginPath();
+        ctx.moveTo(b.x + Math.cos(a0 + .06) * d0, b.y + Math.sin(a0 + .06) * d0);
+        ctx.lineTo(b.x + Math.cos(a1 + .06) * d1 * .92, b.y + Math.sin(a1 + .06) * d1 * .92);
+        ctx.stroke();
+      });
+
+      ctx.globalAlpha = 1;
+      if (pts.length || bits.length) requestAnimationFrame(draw);
+      else { running = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+    }
+  }
+
   /* ---------- 組裝 ---------- */
   function init() {
+    addCrayonFilters();
+    startCrayonTrail();
     var main = document.querySelector("main.doc");
     if (!main) return;
     var body = document.body;
@@ -441,19 +596,6 @@
     overlay.addEventListener("click", closeNav);
     sidebar.addEventListener("click", function (e) { if (e.target.closest("a")) closeNav(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeNav(); });
-
-    // 深色模式按鈕
-    var themeBtn = topbar.querySelector(".theme-btn");
-    var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-    var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
-    function paintTheme() { themeBtn.innerHTML = isDark() ? SUN : MOON; }
-    paintTheme();
-    themeBtn.addEventListener("click", function () {
-      var next = isDark() ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      saveTheme(next);
-      paintTheme();
-    });
 
     GUA.refresh();
     GUA.prepareSpoilers(main);

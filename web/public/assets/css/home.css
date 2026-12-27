@@ -1,0 +1,537 @@
+/*
+  首頁專用樣式（顏色變數沿用 docs.css）
+
+  一格一格：
+    html 開 scroll-snap，每個 .h-page 都是一整個畫面高，滑一下就停在下一格。
+  動畫：
+    JS 在某一格出現時加上 .in。
+    [data-r] 平常是「還沒進場」的樣子（轉開、透明），.in 的時候轉回原位。
+    --d 是同一格裡的第幾個，用來一個接一個出現。
+  沒有 JS 或開了「減少動態效果」→ 不做任何動畫，直接顯示。
+*/
+
+html:has(body.home) { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
+.home-main { overflow-x: clip; }   /* 轉進來的東西會暫時跑出畫面外 */
+.home .accent { color: var(--orange); }
+
+/* ---------- 頂欄：一開始只有名字，選單最後才出現 ---------- */
+.hb {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 30;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 24px;
+  background: color-mix(in srgb, var(--bg) 75%, transparent);
+  backdrop-filter: saturate(160%) blur(12px);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+}
+.hb-brand { display: flex; align-items: center; gap: 10px; margin-right: auto; font-weight: 800; color: var(--text); }
+.hb-brand:hover { text-decoration: none; }
+.hb-brand img { width: 30px; height: 30px; border-radius: 8px; }
+.hb-links { display: flex; gap: 4px; }
+.hb-links a {
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-14px) rotate(-8deg);
+  transition: opacity .4s, transform .5s cubic-bezier(.2, 1.4, .4, 1), visibility 0s .5s;
+}
+.hb-links a:hover { background: var(--bg-soft); color: var(--text); text-decoration: none; }
+.menu-on .hb-links a { opacity: 1; visibility: visible; transform: none; transition-delay: calc(var(--k, 0) * 70ms); }
+.hb-links a:nth-child(2) { --k: 1; }
+.hb-links a:nth-child(3) { --k: 2; }
+.hb-links a:nth-child(4) { --k: 3; }
+.hb-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.hb-btn:hover { background: var(--bg-soft); color: var(--text); }
+
+/* 三條線：打開時變成 X */
+.hb-burger { position: relative; }
+.hb-burger span {
+  position: absolute;
+  left: 10px;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform .35s cubic-bezier(.2, 1.3, .4, 1), opacity .2s;
+}
+.hb-burger span:nth-child(1) { transform: translateY(-6px); }
+.hb-burger span:nth-child(3) { transform: translateY(6px); }
+.drop-open .hb-burger span:nth-child(1) { transform: rotate(45deg); }
+.drop-open .hb-burger span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.drop-open .hb-burger span:nth-child(3) { transform: rotate(-45deg); }
+
+/* ---------- 側邊選單：整個畫面往左推，選單從右邊滑出來 ----------
+   --side  選單寬度
+   --drag  手指往右拖了多少（home.js 寫進來），放開後歸零 */
+.home { --side: 100vw; --ease: cubic-bezier(.2, .9, .25, 1); }   /* 佔滿整個畫面 */
+.hb, .home-main { transition: transform .5s var(--ease); }
+.drop-open .hb, .drop-open .home-main { transform: translateX(calc(var(--side) * -1 + var(--drag, 0px))); }
+.side {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 40;
+  width: var(--side);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 80px 24px 40px;
+  background: var(--bg);
+  transform: translateX(100%);
+  transition: transform .5s var(--ease);
+}
+.drop-open .side { transform: translateX(var(--drag, 0px)); }
+/* 拖曳中：跟著手指走，不要動畫 */
+.dragging .hb, .dragging .home-main, .dragging .side { transition: none; }
+.side a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--text);
+  min-width: 220px;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-weight: 800;
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity .3s, transform .5s var(--ease), background .15s;
+}
+.drop-open .side a { opacity: 1; transform: none; transition-delay: calc(var(--k) * 60ms + 120ms), calc(var(--k) * 60ms + 120ms), 0s; }
+.side a:hover, .side a:focus-visible { background: var(--bg-mute); text-decoration: none; }
+.side a.here { color: var(--accent-text); }
+.side svg { width: 1.1em; height: 1.1em; flex: none; color: var(--accent); }
+/* 選單裡自己的關閉鈕（頂欄已經被推出畫面了） */
+.side-close {
+  position: absolute;
+  top: 13px;
+  right: 24px;
+  font-size: 0;
+}
+.side-close span:nth-child(1) { transform: rotate(45deg) !important; }
+.side-close span:nth-child(2) { opacity: 0; }
+.side-close span:nth-child(3) { transform: rotate(-45deg) !important; }
+.side-hint { position: absolute; bottom: 24px; margin: 0; font-size: 13px; color: var(--text-3); }
+/* 被推到左邊的畫面蓋一層，點一下就關 */
+.shade {
+  position: fixed;
+  inset: 0 var(--side) 0 0;
+  z-index: 35;
+  background: rgba(0, 0, 0, .35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .4s;
+  cursor: pointer;
+}
+.drop-open .shade { opacity: 1; pointer-events: auto; }
+
+/* ---------- 每一格 ---------- */
+.h-page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 88px 24px 48px;   /* 上面留給頂欄 */
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;   /* 內容比畫面高時從上面開始排，不會被頂欄蓋住 */
+  scroll-snap-align: start;
+  scroll-snap-stop: always;  /* 滑很快也只會跳一格 */
+}
+.h-label {
+  margin: 0 0 18px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--orange-text);
+}
+
+/* ---------- 進場動畫 ---------- */
+.js [data-r] {
+  opacity: 0;
+  transition:
+    opacity .6s ease,
+    transform .9s cubic-bezier(.2, .9, .25, 1.05);
+  transition-delay: calc(var(--d, 0) * 110ms + 80ms);
+}
+/* 離開那一格時快速收起來，不用等 */
+.js .h-page:not(.in) [data-r] { transition-duration: .25s; transition-delay: 0s; }
+/* 要比下面各種 [data-r="..."] 的規則都「更優先」，不然雙數那幾個會卡在轉開的樣子 */
+.js .h-page.in [data-r] { opacity: 1; transform: none; }
+
+/* 從下面「翻」上來 */
+.js [data-r="flip"] { transform-origin: 50% 100%; transform: perspective(900px) rotateX(80deg) translateY(30px); }
+/* 從旁邊「甩」進來，單數從左、雙數從右 */
+.js [data-r="spin"] { transform-origin: 0 50%; transform: translateX(-140px) rotate(-14deg); }
+.js [data-r="spin"]:nth-child(even) { transform-origin: 100% 50%; transform: translateX(140px) rotate(14deg); }
+/* 轉好幾圈進來（頭像） */
+.js [data-r="whirl"] { transform: rotate(-540deg) scale(.3); transition-duration: .6s, 1.2s; }
+/* 像門一樣打開 */
+.js [data-r="door"] { transform-origin: 0 50%; transform: perspective(1100px) rotateY(-95deg); }
+
+/* ---------- 1. 開場 ---------- */
+.h-hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  align-content: center;
+  gap: 40px;
+}
+.h-eyebrow { margin: 0 0 8px; font-weight: 700; color: var(--accent-text); }
+.h-hero h1 {
+  margin: 0 0 16px;
+  font-size: clamp(3rem, 9vw, 7rem);
+  line-height: 1.02;
+  font-weight: 900;
+  letter-spacing: -.02em;
+}
+.h-sub { margin: 0; font-size: clamp(1rem, 2vw, 1.3rem); color: var(--text-2); }
+.h-av { position: relative; }
+.h-avatar {
+  display: block;
+  width: clamp(200px, 30vw, 360px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px var(--orange), 0 20px 60px rgba(0, 0, 0, .25);
+}
+/* 頭像外面那圈虛線，一直慢慢轉 */
+.h-av::before {
+  content: "";
+  position: absolute;
+  inset: -16%;
+  border: 2px dashed color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 50%;
+  animation: h-turn 24s linear infinite;
+  pointer-events: none;
+}
+@keyframes h-turn { to { transform: rotate(360deg); } }
+.h-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: 13px;
+  color: var(--text-3);
+}
+.h-scroll span { display: inline-block; animation: h-bob 1.4s ease-in-out infinite; }
+@keyframes h-bob { 50% { transform: translateY(6px); } }
+
+/* ---------- 2. 關於我 ---------- */
+.h-big {
+  margin: 0 0 .25em;
+  font-size: clamp(1.7rem, 5vw, 3.4rem);
+  line-height: 1.3;
+  font-weight: 800;
+}
+.h-big code { font-size: .6em; padding: .15em .4em; vertical-align: middle; }
+
+/* ---------- 3. 目標 ---------- */
+.h-goal-list { list-style: none; margin: 0; padding: 0; }
+.h-goal-list li {
+  display: flex;
+  align-items: baseline;
+  gap: .6em;
+  padding: .45em 0;
+  border-bottom: 1px solid var(--divider);
+  font-size: clamp(1.4rem, 4vw, 2.6rem);
+  font-weight: 800;
+}
+.h-goal-list span { font-size: .5em; color: var(--orange); font-variant-numeric: tabular-nums; }
+
+/* ---------- 4. 選單 ---------- */
+.h-menu { padding-bottom: 16px; }
+.h-menu h2 { margin: 0 0 20px; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; border: 0; padding: 0; }
+/* 寬螢幕排成一排四張，窄一點變兩排 */
+.h-menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.h-door {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg-soft);
+  overflow: hidden;
+}
+.h-door:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.h-door-main { display: flex; flex-direction: column; flex: 1; gap: 2px; padding: 20px; color: var(--text); }
+.h-door-main:hover { text-decoration: none; }
+.h-door-main svg {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 8px;
+  color: var(--accent);
+  transition: transform .5s cubic-bezier(.2, 1.4, .4, 1), color .2s;
+}
+.h-door:hover .h-door-main svg { transform: rotate(-20deg) scale(1.15); color: var(--orange); }
+.h-door-title { font-size: 1.2rem; font-weight: 800; }
+.h-door-desc { color: var(--text-2); font-size: 14px; line-height: 1.5; }
+.h-foot { margin-top: 24px; text-align: center; font-size: 13px; color: var(--text-3); }
+
+/* ---------- 手機 ---------- */
+@media (max-width: 720px) {
+  .hb { padding: 0 14px; }
+  .hb-links { display: none; }
+  .h-page { padding: 80px 18px 40px; }
+
+  .h-hero { grid-template-columns: 1fr; justify-items: center; gap: 22px; padding-top: 96px; text-align: center; }
+  .h-hero-text { order: 2; }
+  .h-avatar { width: min(56vw, 30svh); }   /* 同時看寬和高，矮的手機也塞得下 */
+  .h-av::before { inset: -12%; }
+  .h-hero h1 { font-size: clamp(2.6rem, 12vw, 4rem); margin-bottom: 10px; }
+
+  /* 選單：兩欄小卡，一個畫面放得下 */
+  .h-menu h2 { margin-bottom: 16px; }
+  .h-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .h-door { border-radius: 14px; }
+  .h-door-main { padding: 14px; gap: 2px; }
+  .h-door-main svg { width: 24px; height: 24px; margin-bottom: 4px; }
+  .h-door-title { font-size: 1.05rem; }
+  .h-door-desc { font-size: 12.5px; line-height: 1.5; }
+    }
+/* 很矮的畫面：「往下滑」會跟文字擠在一起，乾脆不顯示 */
+@media (max-height: 560px) { .h-scroll { display: none; } }
+
+/* ---------- 減少動態效果：不跳格、不轉 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html:has(body.home) { scroll-snap-type: none; }
+  .js [data-r] { opacity: 1; transform: none; transition: none; }
+  .h-av::before, .h-scroll span { animation: none; }
+  .hb, .home-main, .side, .side a { transition: none; }
+}
+
+/* =====================================================================
+   畫風：蠟筆手繪（照 /images/trpd.png 那隻三角錐的感覺）
+   - 粗粗的磚紅色外框（--ink）、橘 / 黃 / 白的色塊、一點藍當重點
+   - 外框和色塊用 SVG 蠟筆濾鏡 #crayon / #crayon2 / #crayon-line（在 index.html 最上面）
+   - 色塊上加一層顆粒（--grain），像蠟筆塗的
+   想換顏色 → 改下面這幾個變數就好
+   ===================================================================== */
+.home {
+  /* 顏色變數都在 docs.css 的 :root（全站共用），這裡只放首頁自己的 */
+  --blob: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  background: var(--paper);
+  color: var(--text);
+}
+
+/* 可以重複用的「蠟筆色塊」：
+   顏色（--fill）和外框一起畫在 ::after，再一起用濾鏡扭歪，
+   這樣色塊和框的形狀會一模一樣，像同一筆畫出來的；字在上面，不會糊 */
+.home .h-door,
+.home .h-label,
+.home .h-big code,
+.home .side a { position: relative; isolation: isolate; background: none; }
+.home .h-door::after,
+.home .h-label::after,
+.home .h-big code::after,
+.home .side a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fill, transparent);
+  border: var(--line) solid var(--ink);
+  border-radius: var(--blob);
+  filter: url(#crayon);
+  pointer-events: none;
+}
+/* 第二筆外框：細一點、換一組亂數，跟第一筆錯開 → 線條亂亂的，像描了好幾次 */
+.home .h-door::before,
+.home .h-label::before,
+.home .h-big code::before {
+  content: "";
+  position: absolute;
+  inset: -3px 2px 1px -2px;
+  z-index: -1;
+  border: 2px solid var(--ink);
+  border-radius: var(--blob);
+  filter: url(#crayon2);
+  opacity: .75;
+  rotate: .8deg;
+  pointer-events: none;
+}
+.home .h-door:nth-child(even)::before { rotate: -.9deg; inset: 1px -3px -2px 2px; }
+
+/* 頂欄底下那條線 */
+.home .hb::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 14px;              /* 不能是 0 高，不然濾鏡扭的時候線會被切斷 */
+  border-bottom: 3px solid var(--ink);
+  filter: url(#crayon-line);
+  pointer-events: none;
+}
+
+/* 頂欄 */
+.home .hb { background: color-mix(in srgb, var(--paper) 88%, transparent); }
+.home .hb-brand { color: var(--ink); }
+.home .hb-btn { color: var(--ink); }
+.home .hb-btn:hover, .home .hb-links a:hover { background: color-mix(in srgb, var(--sun) 55%, transparent); }
+.home .hb-links a { color: var(--ink); font-weight: 800; }
+
+/* 小標籤：像貼紙，歪一點 */
+.home .h-label {
+  position: relative;
+  align-self: flex-start;
+  display: inline-block;
+  padding: 6px 18px;
+  --fill: var(--grain), var(--cone);
+  --blob: 40% 60% 45% 55% / 60% 45% 55% 40%;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .1em;
+  transform: rotate(-3deg);
+}
+.js .h-page.in .h-label[data-r] { transform: rotate(-3deg); }
+
+/* 開場 */
+.home .h-eyebrow { color: var(--eye); font-weight: 900; }
+.home .h-hero h1 { color: var(--ink); text-shadow: 4px 4px 0 var(--sun); }
+.home .h-hero h1 .accent { color: var(--brick); }
+.home .h-sub { color: var(--ink-2); font-weight: 600; }
+.home .h-avatar { box-shadow: 0 0 0 5px var(--ink), 0 0 0 12px var(--sun), 0 0 0 16px var(--ink); }
+.home .h-av::before { border: 4px dashed var(--cone); filter: url(#crayon-line); inset: -22%; }
+.home .h-scroll { color: var(--ink); font-weight: 700; }
+
+/* 關於我 */
+.home .h-big { color: var(--text); }
+.home .h-big b { color: var(--ink); background: linear-gradient(transparent 62%, color-mix(in srgb, var(--sun) 80%, transparent) 62%); }
+.home .h-big b.accent { color: var(--brick); }
+.home .h-big code {
+  position: relative;
+  padding: .25em .7em;
+  --fill: var(--chalk);
+  --line: 3px;
+  color: var(--eye);
+  border: 0;
+  font-weight: 700;
+}
+
+/* 目標：數字變成橘色圓點，線改成手畫的 */
+.home .h-goals { position: relative; isolation: isolate; }
+/* 電腦：目標的線不要伸到三角錐那邊 */
+@media (min-width: 721px) { .home .h-goal-list { max-width: calc(100% - clamp(140px, 22vw, 260px)); } }
+.home .h-goal-list li { position: relative; border: 0; color: var(--text); }
+.home .h-goal-list li::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 14px;
+  border-bottom: 3px solid var(--ink);
+  opacity: .6;
+  filter: url(#crayon-line);
+}
+.home .h-goal-list li::before {
+  content: "";
+  position: absolute;
+  left: 6px; right: -4px; bottom: -3px;
+  height: 14px;
+  border-bottom: 2px solid var(--ink);
+  opacity: .35;
+  filter: url(#crayon2);
+  rotate: -.3deg;
+}
+.home .h-goal-list span {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.1em;
+  height: 2.1em;
+  border: 3px solid var(--ink);
+  border-radius: 50% 45% 52% 48%;
+  background: var(--grain), var(--sun);
+  color: var(--ink);
+  font-weight: 900;
+  font-size: .5em;
+}
+/* 三角錐吉祥物：右邊晃來晃去 */
+.h-mascot {
+  position: absolute;
+  z-index: -1;               /* 放在文字後面 */
+  right: -40px;
+  top: 50%;
+  width: clamp(140px, 22vw, 260px);
+  height: auto;
+  margin-top: calc(clamp(140px, 22vw, 260px) / -2);
+  pointer-events: none;
+}
+.h-mascot { animation: h-sway 2.6s ease-in-out infinite; }
+.js .h-mascot[data-r] { animation: none; }
+.js .h-page.in .h-mascot[data-r] { animation: h-sway 2.6s ease-in-out 1.4s infinite; }
+@keyframes h-sway { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; translate: 0 -8px; } }
+
+/* 選單卡片：黃色、蠟筆外框、每張歪一點 */
+.home .h-door {
+  overflow: visible;
+  border: 0;
+  --fill: var(--grain), var(--sun);
+  transition: rotate .3s cubic-bezier(.2, 1.4, .4, 1), translate .3s;
+}
+/* 每張形狀都不一樣（歪的圓角 + 濾鏡扭曲） */
+.home .h-door:nth-child(1) { rotate: -2deg; --blob: 28px 60px 22px 70px / 60px 24px 70px 30px; }
+.home .h-door:nth-child(2) { rotate: 1.5deg; --fill: var(--grain), var(--cone); --blob: 70px 24px 60px 30px / 30px 66px 26px 58px; }
+.home .h-door:nth-child(3) { rotate: 1deg; --fill: var(--grain), var(--chalk); --blob: 40px 20px 64px 26px / 22px 58px 30px 64px; }
+.home .h-door:nth-child(4) { rotate: -1.5deg; --fill: var(--grain), var(--brick); --blob: 22px 66px 30px 56px / 64px 30px 60px 22px; }
+/* 卡片底色固定，所以字的顏色也固定（不跟深色模式變） */
+.home .h-door:nth-child(1) .h-door-main { color: #4a2410; }
+.home .h-door:nth-child(1) .h-door-desc { color: #8a3a14; }
+.home .h-door:nth-child(1) svg { color: #c8400a; }
+.home .h-door:nth-child(2) .h-door-main, .home .h-door:nth-child(4) .h-door-main { color: #fff; }
+.home .h-door:nth-child(2) .h-door-desc, .home .h-door:nth-child(4) .h-door-desc { color: #fff6ea; }
+.home .h-door:nth-child(2) svg, .home .h-door:nth-child(4) svg { color: #fff; }
+.home .h-door:hover { rotate: 0deg; translate: 0 -6px; box-shadow: none; }
+.home .h-door-main svg { color: var(--ink); }
+.home .h-door:hover .h-door-main svg { color: var(--eye); }
+.home .h-door-title { font-weight: 900; }
+.home .h-door-desc { color: var(--ink-2); font-weight: 600; }
+.home .h-menu h2 { color: var(--ink); text-shadow: 3px 3px 0 var(--sun); }
+.home .h-foot { color: var(--text-3); }
+.home .h-foot a { color: var(--ink); font-weight: 700; }
+
+/* 全螢幕選單：整片黃色 */
+.home .side { background: var(--grain), var(--sun); border: 0; }
+.home .side a { position: relative; color: #8a2e06; margin: 4px 0; }
+.home .side a { --fill: #fffdf8; }
+.home .side a::after { opacity: 0; transition: opacity .2s; }
+.home .side a:hover, .home .side a:focus-visible { background: none; }
+.home .side a:hover::after, .home .side a:focus-visible::after { opacity: 1; }
+.home .side a.here { color: #e2470f; }
+.home .side svg { color: #c8400a; }
+.home .side-hint { color: #8a3a14; }
+.home .side-close { color: #8a2e06; }
+.home .side a:hover, .home .side a:focus-visible { color: #8a2e06; }
+.home .side a::after { border-color: #c8400a; }
+
+/* 手機：吉祥物縮小放到右上角，不擋字 */
+@media (max-width: 720px) {
+  .h-mascot { top: 84px; right: 10px; width: 92px; margin-top: 0; }
+  .home .h-avatar { box-shadow: 0 0 0 4px var(--ink), 0 0 0 9px var(--sun), 0 0 0 12px var(--ink); }
+  .home .h-av::before { inset: -14%; }
+  .home .h-hero { gap: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-mascot, .js .h-page.in .h-mascot[data-r] { animation: none; }
+}
