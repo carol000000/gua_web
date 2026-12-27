@@ -169,11 +169,13 @@ def wrap(text, f, max_w):
     return lines
 
 
-def fit_title(text, max_w, max_lines=3):
+def fit_title(text, max_w, max_h, max_lines=3):
+    """找最大的字：寬度要塞得下，而且全部行數疊起來不能超過 max_h（不然會壓到下面的字）"""
     for size in range(112, 47, -4):   # 短標題字大一點
         f = font(BOLD, size)
         lines = wrap(text, f, max_w)
-        if len(lines) <= max_lines:
+        orphan = len(lines) > 1 and len(lines[-1].strip()) <= 2   # 最後一行只剩一兩個字很醜，換小一點
+        if len(lines) <= max_lines and len(lines) * int(size * 1.22) <= max_h and not orphan:
             return f, lines
     f = font(BOLD, 48)
     lines = wrap(text, f, max_w)[:max_lines]
@@ -208,9 +210,12 @@ def draw_card(out, label, title, desc, mascot, logo, seed):
     d.text((84 + 26, 78 + 29), label, font=lf, fill=WHITE, anchor="lm")
 
     # 標題：磚紅字 + 黃色影子（跟網站的大標題一樣）
-    tf, lines = fit_title(title, 690)
+    # 標題 + 說明放在「小標籤下面」到「網站名上面」這塊（y 160 ~ 480）的正中間
+    TOP, BOTTOM = 160, 480
+    desc_h = 60 if desc else 0
+    tf, lines = fit_title(title, 690, BOTTOM - TOP - desc_h)
     lh = int(tf.size * 1.22)
-    y = 170 + max(0, (3 - len(lines)) * lh // 3)
+    y = TOP + (BOTTOM - TOP - len(lines) * lh - desc_h) // 2
     for line in lines:
         d.text((90 + 5, y + 5), line, font=tf, fill=SUN)
         d.text((90, y), line, font=tf, fill=INK)
@@ -219,7 +224,7 @@ def draw_card(out, label, title, desc, mascot, logo, seed):
     # 說明（一行，太長就 …）
     if desc:
         df = font(REG, 34)
-        d.text((92, y + 14), ellipsis(desc, df, 680), font=df, fill=INK2)
+        d.text((92, y + 12), ellipsis(desc, df, 680), font=df, fill=INK2)
 
     # 左下：logo + 網站名
     if logo:
