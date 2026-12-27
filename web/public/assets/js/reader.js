@@ -34,8 +34,8 @@
     ? '<p class="post-foot"><a href="' + SITE.repo + "/edit/main" + (SITE.repoDir ? "/" + SITE.repoDir : "") + src + '" target="_blank" rel="noopener">在 GitHub 上編輯這頁</a></p>'
     : "";
 
-  // 提示框：> [!NOTE] 灰 / [!TIP] 藍 / [!SUCCESS] 綠 / [!WARNING] 橘 / [!DANGER] 紅
-  // 預設只有顏色；同一行後面寫字就變成小標，例如 > [!WARNING] 小心
+  // 提示框：> [!NOTE] 米白 / [!TIP] 黃 / [!SUCCESS] 綠 / [!WARNING] 橘 / [!DANGER] 紅
+  // 第一行是粗體小標：預設寫「筆記／小提醒／讚／注意／危險」；同一行後面寫字就換成你寫的，例如 > [!WARNING] 小心
   function callouts(root) {
     root.querySelectorAll("blockquote").forEach(function (bq) {
       var p = bq.firstElementChild;
@@ -47,8 +47,11 @@
       p.innerHTML = p.innerHTML.slice(m[0].length);
       if (!p.innerHTML.trim()) p.remove();
       var div = document.createElement("div");
-      div.className = "callout " + (kind === "IMPORTANT" ? "note" : kind.toLowerCase());
-      div.innerHTML = (title ? '<p class="callout-title">' + title + "</p>" : "") + bq.innerHTML;
+      var cls = kind === "IMPORTANT" ? "note" : kind.toLowerCase();
+      // 沒寫小標的話，用預設的字
+      var LABEL = { note: "筆記", tip: "小提醒", success: "讚", warning: "注意", danger: "危險" };
+      div.className = "callout " + cls;
+      div.innerHTML = '<p class="callout-title">' + (title || LABEL[cls]) + "</p>" + bq.innerHTML;
       bq.replaceWith(div);
     });
   }

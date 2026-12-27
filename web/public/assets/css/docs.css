@@ -1012,13 +1012,21 @@ a.card:hover .card-icon svg { color: var(--eye); }
 .card-title { font-weight: 900; }
 .card-desc { color: var(--ink-2); }
 
-/* --- 提示框 --- */
-.callout { --fill: var(--grain), var(--bg-soft); border-left: 0; padding: 16px 20px; }
-.callout.tip { --fill: var(--grain), #fff0b8; }
-.callout.success { --fill: var(--grain), #e6f5d6; }
-.callout.warning { --fill: var(--grain), #ffe2c4; }
-.callout.danger { --fill: var(--grain), #ffd9cf; }
-.callout-title { color: var(--ink); }
+/* --- 提示框：不加圖案，用亮一點、飽和的底色區分 --- */
+.callout {
+  --fill: var(--grain), #ffe9a8;
+  --line: 5px;
+  margin: 0 0 24px;
+  padding: 16px 22px 14px;
+  border-left: 0;
+  color: var(--text);
+}
+.callout.note    { --fill: var(--grain), #ffe9a8; }   /* 奶油黃 */
+.callout.tip     { --fill: var(--grain), #ffd43b; }   /* 亮黃 */
+.callout.success { --fill: var(--grain), #9be36b; }   /* 亮綠 */
+.callout.warning { --fill: var(--grain), #ffa94d; }   /* 亮橘 */
+.callout.danger  { --fill: var(--grain), #ff8466; }   /* 亮紅 */
+.callout-title { margin: 0 0 4px !important; color: var(--text); font-weight: 900; }
 
 /* --- 朋友 --- */
 .friend { --fill: var(--grain), var(--chalk); transition: rotate .3s cubic-bezier(.2, 1.4, .4, 1), translate .3s; }
