@@ -9,10 +9,22 @@ RUN if [ -f package.json ]; then \
     else \
       rm -rf dist && cp -a public dist; \
     fi
+# 把 site.js 裡的 SITE（文章、筆記清單）轉成 JSON，給下一步產生分享卡片用
+RUN node -e "global.window={};require('./dist/assets/js/site.js');process.stdout.write(JSON.stringify(window.SITE))" > site.json
 
-# ---- 2. 用 Caddy 提供靜態檔，並把 /api/* 轉給後端 ----
+# ---- 2. 產生分享預覽卡片（Discord / LINE / FB 貼網址時看到的圖） ----
+# 做法寫在 og/make_og.py 最上面。這一步的東西（Python、字型）不會進到最後的 image
+FROM python:3.13-alpine AS og
+RUN apk add --no-cache font-noto-cjk \
+ && pip install --no-cache-dir pillow==13.0.0
+COPY og/make_og.py /make_og.py
+COPY --from=build /src/dist /dist
+COPY --from=build /src/site.json /site.json
+RUN python3 /make_og.py /dist /site.json
+
+# ---- 3. 用 Caddy 提供靜態檔，並把 /api/* 轉給後端 ----
 FROM caddy:2.11-alpine
 COPY Caddyfile /etc/caddy/Caddyfile
 RUN caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-COPY --from=build /src/dist /srv
+COPY --from=og /dist /srv
 EXPOSE 8080

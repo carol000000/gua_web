@@ -8,6 +8,32 @@
 (function () {
   "use strict";
 
+  /* ---------- 換頁的載入動畫 ----------
+     - 一開始就幫 <html> 加上 is-loading → CSS 會蓋一層紙 + 轉圈圈的蠟筆圈
+     - 整頁（圖片、字型）載好就拿掉，最多等 2.5 秒
+     - 點站內連結要離開時加上 is-leaving → 馬上出現轉圈圈，不會覺得卡住
+     樣式在 docs.css 的「載入動畫」 */
+  (function () {
+    var root = document.documentElement;
+    root.classList.add("is-loading");
+    function done() { root.classList.remove("is-loading", "is-leaving"); }
+    window.addEventListener("load", done);
+    setTimeout(done, 2500);
+    // 按「上一頁」回來時，瀏覽器可能直接拿出舊畫面，要記得把動畫關掉
+    window.addEventListener("pageshow", function (e) { if (e.persisted) done(); });
+
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      var url = new URL(a.href, location.href);
+      if (url.origin !== location.origin) return;                         // 外部網站
+      if (url.pathname === location.pathname && url.search === location.search) return;  // 同一頁的 #錨點
+      if (/\.(pdf|png|jpe?g|webp|gif|zip)$/i.test(url.pathname)) return; // 直接開檔案
+      root.classList.add("is-leaving");
+    });
+  })();
+
   var SITE = window.SITE || { title: "", nav: [] };
   var GUA = (window.GUA = {});
 

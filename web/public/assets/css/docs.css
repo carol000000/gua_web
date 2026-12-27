@@ -1146,6 +1146,41 @@ a.btn:hover { color: var(--ink); translate: 0 -2px; }
 .term-key { color: var(--ink); font-weight: 800; }
 .term-cursor { background: var(--cone); }
 
+/* --- 載入動畫（layout.js 控制）：一層紙 + 轉圈圈的蠟筆圈 --- */
+html::before, html::after {
+  content: "";
+  position: fixed;
+  z-index: 9000;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s, visibility 0s .25s;
+}
+html::before { inset: 0; background: var(--paper); }
+html::after {
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border: 6px dashed var(--cone);
+  border-top-color: var(--ink);
+  border-radius: 50% 45% 52% 48%;
+  animation: crayon-spin .8s linear infinite;
+}
+html.is-loading::before, html.is-loading::after,
+html.is-leaving::before, html.is-leaving::after {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .2s, visibility 0s;
+}
+/* 離開時：轉圈圈馬上出現，紙慢一點蓋上（很快就換頁的話幾乎看不到） */
+html.is-leaving::before { opacity: .85; transition-delay: .08s; }
+@keyframes crayon-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  html::after { animation-duration: 3s; }
+}
+
 /* ---------- 響應式 ---------- */
 @media (max-width: 1180px) {
   .shell { grid-template-columns: var(--sb-w) minmax(0, 1fr); }
@@ -1162,8 +1197,10 @@ a.btn:hover { color: var(--ink); translate: 0 -2px; }
     left: 0;
     bottom: 0;
     z-index: 25;
-    width: min(300px, 85vw);
+    width: 100%;              /* 手機：側欄蓋滿整個畫面，不會不小心按到後面的連結 */
     height: auto;
+    padding: 24px 24px 40px;
+    border-right: 0;
     background: var(--bg);
     transform: translateX(-100%);
     transition: transform .25s ease;

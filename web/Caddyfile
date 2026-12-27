@@ -66,6 +66,17 @@
 	# /posts/abc 會依序找 /posts/abc、/posts/abc/index.html、/posts/abc.html
 	handle {
 		root * /srv
+		# 分享預覽：/read.html?c=posts&id=xxx 改送建置時產生的 /share/posts/xxx.html
+		# （內容跟 read.html 一樣，只是 <head> 多了這篇的標題和預覽圖，給 Discord、LINE 抓）
+		# 網址不會變；找不到這篇的檔案就照常送 read.html
+		@share {
+			path /read.html /read
+			query c=* id=*
+			# 只接受正常的 id，避免有人塞 ../ 之類的路徑
+			expression `{query.c}.matches("^(posts|notes)$") && {query.id}.matches("^[A-Za-z0-9_-]+$")`
+			file /share/{query.c}/{query.id}.html
+		}
+		rewrite @share /share/{query.c}/{query.id}.html
 		try_files {path} {path}/index.html {path}.html
 		file_server
 	}
