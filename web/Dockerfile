@@ -14,7 +14,7 @@ RUN node -e "global.window={};require('./dist/assets/js/site.js');process.stdout
 
 # ---- 2. 產生分享預覽卡片（Discord / LINE / FB 貼網址時看到的圖） ----
 # 做法寫在 og/make_og.py 最上面。這一步的東西（Python、字型）不會進到最後的 image
-FROM python:3.13-alpine AS og
+FROM python:3.15-alpine AS og
 RUN apk add --no-cache font-noto-cjk \
  && pip install --no-cache-dir pillow==13.0.0
 COPY og/make_og.py /make_og.py
