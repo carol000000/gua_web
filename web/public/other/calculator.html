@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>計算機 | 青呱 GUA</title>
+  <link rel="icon" href="/images/mark.png">
+  <link rel="stylesheet" href="/assets/css/docs.css">
+  <link rel="stylesheet" href="/assets/css/calc.css">
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/layout.js"></script>
+</head>
+<body>
+<main class="doc">
+  <p>未完成</p>
+<div class="calc">
+  <input type="text" placeholder="0" id="output-screen">
+  <button type="button" onclick="clearExpr('c')">c</button>
+  <button type="button" onclick="display('/')">/</button>
+  <button type="button" onclick="display('*')">*</button>
+  
+  <button type="button" onclick="display('7')">7</button>
+  <button type="button" onclick="display('8')">8</button>
+  <button type="button" onclick="display('9')">9</button>
+
+  <button type="button" onclick="display('4')">4</button>
+  <button type="button" onclick="display('5')">5</button>
+  <button type="button" onclick="display('6')">6</button>
+
+  <button type="button" onclick="display('1')">1</button>
+  <button type="button" onclick="display('2')">2</button>
+  <button type="button" onclick="display('3')">3</button>
+  
+  <button type="button" onclick="display('0')">0</button>
+  <button type="button" onclick="display('.')">.</button>
+
+  <button type="button" onclick="display('-')">-</button>
+  <button type="button" onclick="display('+')">+</button>
+  <button type="button" onclick="calculate('=')">=</button>
+
+</div>
+</main>
+  <script>
+    function display(value){
+      const screen = document.getElementById("output-screen");
+      screen.value+=value;
+    }
+    function clearExpr(){
+      const screen = document.getElementById("output-screen");
+      screen.value="";
+    }
+    function clean(text) {
+      return text.replace(/[^0-9+\-*/.]/g, "").slice(0, 17);
+      //[^...]不在這個清單裡的字,slice(0, 100) 只留前 100 個字
+}
+     function calculate() {
+      const screen = document.getElementById("output-screen");
+      const result = document.getElementById("result");
+      result.textContent = screen.value;
+}
+  </script>
+</body>
+</html>

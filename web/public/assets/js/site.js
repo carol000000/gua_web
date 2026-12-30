@@ -27,6 +27,7 @@ window.SITE = {
         { title: "圖片與漫畫", href: "/other/comics.html" },
         { title: "Discord Bot", href: "/other/dcbot.html" },
         { title: "PDF 文件", href: "/other/pdf.html" },
+        { title: "計算機", href: "/other/calculator.html" },
       ],
     },
   ],
@@ -145,6 +146,13 @@ window.SITE = {
       date: "2026-11-15",
       desc: "把做OS的過程和認識到的東西寫下來",
       group: "專案的記錄",
+    },
+    {
+      id: "go_note",
+      title: "go",
+      date: "2026-12-29",
+      desc: "紀錄go的語法",
+      group: "語言",
     },
   ],
 };

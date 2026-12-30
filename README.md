@@ -32,7 +32,7 @@
 |---|---|---|
 | `web/public/` | 前端網站（從 `carol000000/gua` 搬過來，保留了歷史） | **你** |
 | `web/Caddyfile` | 路由：哪些路徑給前端、哪些給後端 | 已設好 |
-| `api/` | Go 後端骨架，TODO 等你寫 | **你**，課程見 [api/LEARN.md](api/LEARN.md) |
+| `api/` | Go 後端（從零開始寫，規則見 [api/README.md](api/README.md)） | **你** |
 | `deploy/` | 伺服器上的 compose 設定與部署腳本 | 已設好 |
 | `.github/workflows/deploy.yml` | 自動部署流程 | 已設好 |
 | `docs/SETUP.md` | 第一次設定的步驟 | — |

@@ -1,0 +1,119 @@
+/*
+  計算機頁面（/other/calculator.html）的樣式
+  顏色、蠟筆濾鏡都沿用 docs.css（--ink、--cone、--sun… 和 #crayon）
+
+  按鈕排法（4 欄 × 5 列）：
+    c  /  *  -
+    7  8  9  +
+    4  5  6  +
+    1  2  3  =
+    0  0  .  =
+  每顆按鈕放哪一格，是用它的 onclick 內容認出來的（下面的 grid-area），
+  所以 HTML 裡按鈕的順序怎麼寫都沒關係。
+*/
+
+.calc {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: auto repeat(5, 64px);
+  grid-template-areas:
+    "screen screen screen screen"
+    "c      div    mul    sub"
+    "n7     n8     n9     add"
+    "n4     n5     n6     add"
+    "n1     n2     n3     eq"
+    "n0     n0     dot    eq";
+  gap: 12px;
+  max-width: 360px;
+  margin: 24px auto;
+  padding: 22px;
+  position: relative;
+  isolation: isolate;
+}
+/* 整台計算機的機身：黃色蠟筆色塊 */
+.calc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--grain), var(--sun);
+  border: 5px solid var(--ink);
+  border-radius: 36px 28px 40px 24px / 26px 40px 28px 36px;
+  filter: url(#crayon);
+}
+
+/* ---- 螢幕 ---- */
+#output-screen {
+  grid-area: screen;
+  width: 100%;
+  height: 72px;
+  margin-bottom: 6px;
+  padding: 0 18px;
+  border: 4px solid var(--ink);
+  border-radius: 18px 26px 16px 24px / 24px 16px 26px 18px;
+  background: var(--chalk);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: right;
+}
+#output-screen:focus { outline: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+#output-screen::placeholder { color: var(--text-3); }
+
+/* ---- 按鈕 ---- */
+.calc button {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: translate .1s, scale .1s;
+}
+/* 按鈕的蠟筆色塊（--fill 決定顏色） */
+.calc button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fill, var(--chalk));
+  border: 3px solid var(--ink);
+  border-radius: 45% 55% 40% 60% / 60% 40% 55% 45%;
+  filter: url(#crayon);
+}
+.calc button:hover { translate: 0 -2px; }
+.calc button:active { translate: 0 2px; scale: .95; }   /* 按下去縮一下 */
+.calc button:focus-visible { outline: 3px solid var(--eye); outline-offset: 3px; border-radius: 16px; }
+
+/* 運算符號：橘色；c：紅橘；=：藍色（眼睛的藍） */
+.calc button[onclick*="'/'"], .calc button[onclick*="'*'"],
+.calc button[onclick*="'-'"], .calc button[onclick*="'+'"] { --fill: var(--grain), var(--cone); color: #fff; }
+.calc button[onclick*="'c'"] { --fill: var(--grain), var(--brick); color: #fff; }
+.calc button[onclick*="'='"] { --fill: var(--grain), var(--eye); color: #fff; font-size: 1.8rem; }
+
+/* 每顆按鈕放在哪一格 */
+.calc button[onclick*="'c'"] { grid-area: c; }
+.calc button[onclick*="'/'"] { grid-area: div; }
+.calc button[onclick*="'*'"] { grid-area: mul; }
+.calc button[onclick*="'-'"] { grid-area: sub; }
+.calc button[onclick*="'+'"] { grid-area: add; }
+.calc button[onclick*="'='"] { grid-area: eq; }
+.calc button[onclick*="'.'"] { grid-area: dot; }
+.calc button[onclick*="'0'"] { grid-area: n0; }
+.calc button[onclick*="'1'"] { grid-area: n1; }
+.calc button[onclick*="'2'"] { grid-area: n2; }
+.calc button[onclick*="'3'"] { grid-area: n3; }
+.calc button[onclick*="'4'"] { grid-area: n4; }
+.calc button[onclick*="'5'"] { grid-area: n5; }
+.calc button[onclick*="'6'"] { grid-area: n6; }
+.calc button[onclick*="'7'"] { grid-area: n7; }
+.calc button[onclick*="'8'"] { grid-area: n8; }
+.calc button[onclick*="'9'"] { grid-area: n9; }
+
+/* 手機：按鈕矮一點 */
+@media (max-width: 560px) {
+  .calc { grid-template-rows: auto repeat(5, 56px); gap: 10px; padding: 18px; }
+}
